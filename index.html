@@ -12,556 +12,539 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
+html, body {
   margin: 0;
-  min-height: 100vh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  font-family: "Arial", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-family: sans-serif;
+  background: #090b20;
   color: white;
-  background: #090d25;
 }
 
 button {
-  font: inherit;
+  font-family: inherit;
   cursor: pointer;
-  color: white;
   border: none;
 }
 
-/* TAP画面 */
-#tapScreen {
+/* 共通背景 */
+.screen {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, #28366d 0%, #111936 42%, #080b1d 100%);
+}
+
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 20%, #5b83ff33 0 2px, transparent 3px),
+    radial-gradient(circle at 80% 15%, #ffffff55 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 75%, #8d6cff44 0 2px, transparent 3px),
+    radial-gradient(circle at 25% 80%, #ffffff33 0 2px, transparent 3px);
+  background-size: 170px 190px;
+  animation: stars 12s linear infinite;
+}
+
+@keyframes stars {
+  from { transform: translateY(0); }
+  to { transform: translateY(-190px); }
+}
+
+/* 最初のTAP画面 */
+#tapScreen {
+  z-index: 20;
   background: white;
   color: #222;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   transition: opacity 1s ease;
 }
 
 .tapText {
-  font-size: 13px;
-  letter-spacing: 7px;
-  animation: blink 1.8s infinite;
+  font-size: 15px;
+  letter-spacing: 5px;
+  animation: tapBlink 1.3s infinite;
 }
 
-@keyframes blink {
+@keyframes tapBlink {
   0%, 100% { opacity: .25; }
   50% { opacity: 1; }
 }
 
-#magicFlash {
-  position: fixed;
-  inset: 0;
-  z-index: 110;
-  pointer-events: none;
-  background: radial-gradient(circle, white 0%, #d9caff 25%, transparent 70%);
-  transform: scale(0);
-  opacity: 0;
-}
-
-#magicFlash.play {
-  animation: flash 1.1s ease-out forwards;
-}
-
-@keyframes flash {
-  0% { transform: scale(0); opacity: 1; }
-  65% { transform: scale(2.5); opacity: .9; }
-  100% { transform: scale(4); opacity: 0; }
-}
-
-/* 共通画面 */
-.screen {
-  position: fixed;
-  inset: 0;
+/* オープニング */
+#opening {
+  z-index: 10;
   display: none;
-  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
 }
 
-.screen.active {
-  display: block;
+#opening.active {
+  display: flex;
+}
+
+.openingCharacter {
+  width: min(78vw, 430px);
+  height: min(65vh, 570px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 25px #ffffff88);
+  animation: characterAppear .85s cubic-bezier(.2,.8,.2,1) both;
+}
+
+@keyframes characterAppear {
+  0% {
+    opacity: 0;
+    transform: scale(.45) translateY(35px);
+    filter: brightness(2.5) drop-shadow(0 0 50px white);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) drop-shadow(0 0 25px #ffffff88);
+  }
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.flash.play {
+  animation: flashEffect .55s ease;
+}
+
+@keyframes flashEffect {
+  0% { opacity: 0; }
+  35% { opacity: .9; }
+  100% { opacity: 0; }
 }
 
 /* タイトル画面 */
 #titleScreen {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  text-align: center;
-  padding: 22px 12px 20px;
-  background:
-    radial-gradient(ellipse at 50% 42%, #6950aa 0%, transparent 43%),
-    radial-gradient(ellipse at 8% 75%, #174b86 0%, transparent 45%),
-    radial-gradient(ellipse at 95% 72%, #712d83 0%, transparent 45%),
-    linear-gradient(160deg, #080d2b, #17102f 60%, #080b20);
-}
-
-/* 星空 */
-#titleScreen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(2px 2px at 15% 20%, white 90%, transparent),
-    radial-gradient(2px 2px at 75% 15%, white 90%, transparent),
-    radial-gradient(2px 2px at 85% 55%, white 90%, transparent),
-    radial-gradient(2px 2px at 25% 70%, white 90%, transparent),
-    radial-gradient(2px 2px at 55% 85%, white 90%, transparent);
-  background-size: 180px 180px;
-  opacity: .8;
-  animation: starMove 12s linear infinite;
-}
-
-@keyframes starMove {
-  from { background-position: 0 0; }
-  to { background-position: 180px 180px; }
-}
-
-/* 魔法の光 */
-#titleScreen::after {
-  content: "";
-  position: absolute;
-  width: 100%;
-  height: 50%;
-  left: 0;
-  top: 30%;
-  pointer-events: none;
-  background: radial-gradient(ellipse, #a78aff20, transparent 65%);
-}
-
-.titleContent {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 520px;
-  min-height: 100%;
-  margin: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.logo {
-  margin: 12px auto 5px;
-  font-size: clamp(27px, 7vw, 43px);
-  line-height: 1.3;
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: #fff5c9;
-  text-shadow:
-    0 3px 0 #a65bce,
-    0 6px 0 #512b86,
-    0 0 20px #c7a4ff;
-}
-
-.logoSub {
-  font-size: 9px;
-  letter-spacing: 5px;
-  color: #d7c7ff;
-}
-
-/* キャラクター配置エリア */
-.ancientStage {
-  position: relative;
-  width: 100%;
-  height: min(47vh, 410px);
-  min-height: 270px;
-  margin: 8px auto 4px;
-}
-
-/* 各キャラクター */
-.ancient {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  animation: characterFloat 3.5s ease-in-out infinite;
-}
-
-/* キャラクター画像 */
-.ancient img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 8px 12px #0008);
-  position: relative;
+  display: none;
   z-index: 2;
 }
 
-/* キャラクターの後ろの光 */
-.ancient::before {
-  content: "";
-  position: absolute;
-  width: 85%;
-  aspect-ratio: 1;
-  bottom: 12%;
-  left: 7.5%;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--glow), transparent 70%);
-  filter: blur(12px);
-  opacity: .55;
-  z-index: 0;
+#titleScreen.active {
+  display: block;
 }
 
-/* キャラクター名 */
-.ancientName {
-  position: relative;
-  z-index: 3;
-  margin-top: -2px;
-  padding: 4px 8px;
-  border-radius: 20px;
-  font-size: clamp(8px, 2.2vw, 11px);
-  font-weight: bold;
-  color: white;
+.titleLogo {
+  position: absolute;
+  z-index: 4;
+  top: 5.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  text-align: center;
+  font-size: clamp(23px, 6vw, 36px);
+  font-weight: 900;
+  letter-spacing: 2px;
   white-space: nowrap;
-  background: #17102fbb;
-  border: 1px solid #ffffff55;
-  text-shadow: 0 2px 5px #000;
-  box-shadow: 0 3px 10px #0005;
+  color: #fff4c7;
+  text-shadow:
+    0 3px 0 #9b4c9c,
+    0 5px 12px #000,
+    0 0 22px #ffb9ff;
+  opacity: 0;
+  animation: logoIn 1s .6s forwards;
+}
+
+@keyframes logoIn {
+  from { opacity: 0; transform: translate(-50%, -20px) scale(.8); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* キャラクター共通 */
+.character {
+  position: absolute;
+  z-index: 2;
+  object-fit: contain;
+  opacity: 0;
+  filter: drop-shadow(0 0 16px var(--glow));
+  animation: characterFloat 4s ease-in-out infinite;
 }
 
 @keyframes characterFloat {
   0%, 100% { translate: 0 0; }
-  50% { translate: 0 -8px; }
+  50% { translate: 0 -9px; }
 }
 
-/* 中央：火 */
-.ancient.fire {
-  width: 43%;
-  height: 92%;
-  left: 28.5%;
-  bottom: 0;
-  z-index: 5;
-  --glow: #ff625d;
-  animation-delay: -.5s;
+/* 5体の配置 */
+.fire {
+  --glow: #ff704d;
+  width: 48%;
+  height: 43%;
+  left: 26%;
+  top: 29%;
+  z-index: 3;
+  animation: fireIn 1s .2s forwards, characterFloat 4s 1.2s ease-in-out infinite;
 }
 
-/* 左手前：水 */
-.ancient.water {
+.water {
+  --glow: #45dfff;
+  width: 35%;
+  height: 30%;
+  left: -2%;
+  bottom: 15%;
+  animation: cornerIn .8s .35s forwards, characterFloat 4.5s 1.2s ease-in-out infinite;
+}
+
+.wind {
+  --glow: #73ffb2;
+  width: 35%;
+  height: 30%;
+  right: -2%;
+  bottom: 15%;
+  animation: cornerIn .8s .5s forwards, characterFloat 4.2s 1.3s ease-in-out infinite;
+}
+
+.light {
+  --glow: #ffe88a;
   width: 34%;
-  height: 68%;
+  height: 29%;
   left: -1%;
-  bottom: 1%;
-  z-index: 4;
-  --glow: #43dfff;
-  animation-delay: -1.2s;
+  top: 18%;
+  animation: cornerIn .8s .65s forwards, characterFloat 4.6s 1.4s ease-in-out infinite;
 }
 
-/* 左奥：風 */
-.ancient.wind {
-  width: 29%;
-  height: 61%;
-  left: 5%;
-  top: 0;
-  z-index: 2;
-  --glow: #83ffb3;
-  animation-delay: -2s;
-}
-
-/* 右手前：光 */
-.ancient.light {
+.dark {
+  --glow: #bd91ff;
   width: 34%;
-  height: 68%;
+  height: 29%;
   right: -1%;
-  bottom: 1%;
-  z-index: 4;
-  --glow: #fff0a0;
-  animation-delay: -1.7s;
+  top: 18%;
+  animation: cornerIn .8s .8s forwards, characterFloat 4.3s 1.5s ease-in-out infinite;
 }
 
-/* 右奥：闇 */
-.ancient.dark {
-  width: 29%;
-  height: 61%;
-  right: 5%;
-  top: 0;
-  z-index: 2;
-  --glow: #a66aff;
-  animation-delay: -.8s;
+@keyframes fireIn {
+  from { opacity: 0; transform: scale(.5); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-.titleMessage {
-  color: #e4d9ff;
-  font-size: 12px;
-  letter-spacing: 3px;
-  margin: 3px 0 15px;
-  text-shadow: 0 0 12px #bda0ff;
+@keyframes cornerIn {
+  from { opacity: 0; transform: scale(.5) translateY(25px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-.gummyButton {
-  width: min(82%, 300px);
-  padding: 16px 20px;
-  border-radius: 22px;
+/* タイトルボタン */
+.startButton {
+  position: absolute;
+  z-index: 6;
+  bottom: 5.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(72%, 310px);
+  padding: 16px 12px;
+  border-radius: 40px;
+  color: #fff;
   font-size: 19px;
   font-weight: 900;
   letter-spacing: 3px;
-  color: #fff;
-  background: linear-gradient(180deg, #ff9be7, #d84cb8 55%, #9c2e94);
-  border: 2px solid #ffd6f5;
+  background: linear-gradient(180deg, #ff9be5, #bd55c9 55%, #7b3eb1);
+  border: 2px solid #ffd8ff;
   box-shadow:
-    0 6px 0 #70226d,
-    0 10px 25px #e35bc788,
-    inset 0 3px 5px #ffffffaa;
-  text-shadow: 0 2px 3px #82216e;
-  transition: transform .1s;
+    0 5px 0 #592477,
+    0 0 25px #e68bff99,
+    inset 0 3px 5px #ffffff99;
+  opacity: 0;
+  animation: buttonIn .8s 1.2s forwards;
 }
 
-.gummyButton:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 #70226d, 0 5px 15px #e35bc788;
+@keyframes buttonIn {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-.version {
-  margin-top: 16px;
-  font-size: 9px;
-  color: #a99cc9;
-  letter-spacing: 2px;
-}
-
-/* 小さい画面 */
-@media (max-height: 650px) {
-  #titleScreen {
-    overflow-y: auto;
-  }
-
-  .ancientStage {
-    height: 40vh;
-    min-height: 230px;
-  }
-
-  .logo {
-    margin-top: 5px;
-  }
-
-  .version {
-    margin-top: 10px;
-  }
+.startButton:active {
+  transform: translate(-50%, 4px);
+  box-shadow: 0 1px 0 #592477, 0 0 15px #e68bff99;
 }
 
 /* ホーム画面 */
 #homeScreen {
-  background:
-    radial-gradient(ellipse at 50% 25%, #493b78, transparent 55%),
-    linear-gradient(160deg, #101a3d, #25143e 70%, #090e27);
-  padding: 22px 18px;
-}
-
-.homeContent {
-  max-width: 500px;
-  margin: auto;
+  display: none;
+  z-index: 3;
+  padding: 25px 18px;
   text-align: center;
 }
 
-.homeLogo {
-  font-size: 25px;
+#homeScreen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.homeTitle {
+  font-size: 30px;
   font-weight: 900;
-  color: #fff0b8;
-  text-shadow: 0 3px 10px #bd7aff;
-  margin: 15px 0 25px;
+  color: #fff0bd;
+  text-shadow: 0 0 18px #ffb6fa;
+  margin-bottom: 12px;
 }
 
-.heroCrystal {
-  height: 210px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 20px;
+.homeCrystal {
+  width: 135px;
+  height: 135px;
+  border-radius: 50%;
+  margin: 12px auto 25px;
+  background:
+    radial-gradient(circle at 35% 30%, white, #9ceaff 15%, #6759d9 45%, #1c245b 75%);
+  box-shadow: 0 0 35px #8eeaffaa, inset 0 0 20px white;
+  animation: crystalGlow 3s infinite alternate;
 }
 
-.crystal {
-  width: 125px;
-  height: 145px;
-  background: linear-gradient(135deg, #b5f5ff, #8b70e9 45%, #e9a5ff);
-  clip-path: polygon(50% 0, 90% 25%, 80% 82%, 50% 100%, 20% 82%, 10% 25%);
-  filter: drop-shadow(0 0 25px #a98cff);
-  animation: characterFloat 3s ease-in-out infinite;
+@keyframes crystalGlow {
+  from { box-shadow: 0 0 20px #8eeaff66, inset 0 0 12px white; }
+  to { box-shadow: 0 0 50px #8eeaffcc, inset 0 0 25px white; }
 }
 
-.menuGrid {
+.menuButtons {
+  width: min(90%, 350px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 20px;
 }
 
 .menuButton {
-  padding: 19px 8px;
-  border-radius: 16px;
+  padding: 16px 8px;
+  border-radius: 18px;
+  color: white;
+  font-size: 16px;
   font-weight: bold;
-  background: linear-gradient(145deg, #514c91, #292957);
-  border: 1px solid #a99be9;
-  box-shadow: 0 4px 12px #0005, inset 0 1px 5px #ffffff33;
+  background: linear-gradient(180deg, #637de7, #3845a2);
+  border: 1px solid #b7c9ff;
+  box-shadow: 0 4px 0 #202c70, 0 0 14px #7895ff55;
 }
 
-.menuButton.main {
+.menuButton:first-child {
   grid-column: span 2;
-  padding: 23px;
-  font-size: 21px;
-  background: linear-gradient(145deg, #ec83dc, #8f48bd);
-  border-color: #ffd2fa;
-}
-
-.menuButton:active {
-  transform: scale(.97);
-}
-
-/* サブ画面 */
-#subScreen {
-  background: linear-gradient(160deg, #111b40, #281640);
-  padding: 30px 20px;
-  text-align: center;
+  background: linear-gradient(180deg, #ff9be5, #a747c8);
+  box-shadow: 0 4px 0 #642477, 0 0 18px #e68bff77;
+  font-size: 19px;
 }
 
 .subTitle {
-  margin-top: 50px;
   font-size: 28px;
-  color: #ffe7a5;
+  margin-bottom: 18px;
+  color: #fff0bd;
 }
 
 .backButton {
-  margin-top: 35px;
-  padding: 13px 35px;
-  border-radius: 14px;
-  background: #62539e;
-  border: 1px solid #c5b5ff;
+  margin-top: 25px;
+  padding: 12px 35px;
+  border-radius: 30px;
+  color: white;
+  background: #5969c9;
+  border: 1px solid #b9caff;
+  font-size: 16px;
+}
+
+#subScreen {
+  display: none;
+  z-index: 4;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+#subScreen.active {
+  display: flex;
+}
+
+.subMessage {
+  color: #dce5ff;
+  font-size: 15px;
+}
+
+/* 小さい画面 */
+@media (max-height: 650px) {
+  .titleLogo {
+    top: 3%;
+    font-size: 23px;
+  }
+
+  .fire {
+    top: 25%;
+    height: 42%;
+  }
+
+  .light, .dark {
+    top: 15%;
+    height: 25%;
+  }
+
+  .water, .wind {
+    bottom: 14%;
+    height: 26%;
+  }
+
+  .startButton {
+    bottom: 3%;
+    padding: 12px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<audio id="titleBgm" src="start-BGM.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="start-BGM.mp3" loop preload="auto"></audio>
 
-<div id="tapScreen">
+<!-- TAP画面 -->
+<div id="tapScreen" class="screen">
   <div class="tapText">TAP TO START</div>
 </div>
 
-<div id="magicFlash"></div>
+<!-- オープニング -->
+<div id="opening" class="screen">
+  <img id="openingCharacter" class="openingCharacter" src="Dragon-Fruit-Gummy.png" alt="">
+  <div id="flash" class="flash"></div>
+</div>
 
 <!-- タイトル画面 -->
-<section id="titleScreen" class="screen">
-  <div class="titleContent">
+<div id="titleScreen" class="screen">
+  <div class="titleLogo">グミキャラカードゲーム</div>
 
-    <div class="logo">グミキャラ<br>カードゲーム</div>
-    <div class="logoSub">GUMMY CHARACTER CARD GAME</div>
+  <!-- 左上：光 -->
+  <img class="character light" src="Radiance-Tart-Gummy.png" alt="">
 
-    <div class="ancientStage">
+  <!-- 右上：闇 -->
+  <img class="character dark" src="Midnight-Berry-Gummy.png" alt="">
 
-      <div class="ancient wind">
-        <img src="Mystical-Rose-Gummy.png" alt="ミスティカルローズ">
-        <div class="ancientName">ミスティカルローズ</div>
-      </div>
+  <!-- 左下：水 -->
+  <img class="character water" src="Citrus-Mint-Gummy.png" alt="">
 
-      <div class="ancient dark">
-        <img src="Midnight-Berry-Gummy.png" alt="ミッドナイトベリー">
-        <div class="ancientName">ミッドナイトベリー</div>
-      </div>
+  <!-- 右下：風 -->
+  <img class="character wind" src="Mystical-Rose-Gummy.png" alt="">
 
-      <div class="ancient fire">
-        <img src="Dragon-Fruit-Gummy.png" alt="ドラゴンフルーツグミ">
-        <div class="ancientName">ドラゴンフルーツグミ</div>
-      </div>
+  <!-- 中央：火 -->
+  <img class="character fire" src="Dragon-Fruit-Gummy.png" alt="">
 
-      <div class="ancient water">
-        <img src="Citrus-Mint-Gummy.png" alt="シトラスミントグミ">
-        <div class="ancientName">シトラスミントグミ</div>
-      </div>
-
-      <div class="ancient light">
-        <img src="Radiance-Tart-Gummy.png" alt="ラディアンスタルト">
-        <div class="ancientName">ラディアンスタルト</div>
-      </div>
-
-    </div>
-
-    <div class="titleMessage">5つの力が、運命を動かす。</div>
-
-    <button class="gummyButton" onclick="goHome()">
-      START GAME
-    </button>
-
-    <div class="version">VERSION 0.1.0</div>
-  </div>
-</section>
+  <button class="startButton" onclick="goHome()">START GAME</button>
+</div>
 
 <!-- ホーム画面 -->
-<section id="homeScreen" class="screen">
-  <div class="homeContent">
-    <div class="homeLogo">グミキャラカードゲーム</div>
+<div id="homeScreen" class="screen">
+  <div class="homeTitle">ホーム</div>
+  <div class="homeCrystal"></div>
 
-    <div class="heroCrystal">
-      <div class="crystal"></div>
-    </div>
-
-    <div class="menuGrid">
-      <button class="menuButton main" onclick="openMenu('バトルアリーナ')">
-        ⚔ バトルアリーナ
-      </button>
-      <button class="menuButton" onclick="openMenu('デッキ')">デッキ</button>
-      <button class="menuButton" onclick="openMenu('キャラクター')">キャラクター</button>
-      <button class="menuButton" onclick="openMenu('ストーリー')">ストーリー</button>
-      <button class="menuButton" onclick="openMenu('メニュー')">メニュー</button>
-    </div>
+  <div class="menuButtons">
+    <button class="menuButton" onclick="openSub('バトルアリーナ')">⚔ バトルアリーナ</button>
+    <button class="menuButton" onclick="openSub('デッキ')">デッキ</button>
+    <button class="menuButton" onclick="openSub('キャラクター')">キャラクター</button>
+    <button class="menuButton" onclick="openSub('ストーリー')">ストーリー</button>
+    <button class="menuButton" onclick="openSub('メニュー')">メニュー</button>
   </div>
-</section>
+</div>
 
-<!-- 各メニュー画面 -->
-<section id="subScreen" class="screen">
-  <h1 class="subTitle" id="subTitle">メニュー</h1>
-  <p>この機能はこれから作っていくよ！</p>
-  <button class="backButton" onclick="backHome()">ホームに戻る</button>
-</section>
+<!-- 各メニューの仮画面 -->
+<div id="subScreen" class="screen">
+  <div id="subTitle" class="subTitle"></div>
+  <div class="subMessage">この画面はこれから作っていくよ！</div>
+  <button class="backButton" onclick="backHome()">戻る</button>
+</div>
 
 <script>
 const tapScreen = document.getElementById("tapScreen");
+const opening = document.getElementById("opening");
+const openingCharacter = document.getElementById("openingCharacter");
 const titleScreen = document.getElementById("titleScreen");
 const homeScreen = document.getElementById("homeScreen");
 const subScreen = document.getElementById("subScreen");
-const magicFlash = document.getElementById("magicFlash");
-const titleBgm = document.getElementById("titleBgm");
+const flash = document.getElementById("flash");
+const bgm = document.getElementById("bgm");
+
+const characters = [
+  "Dragon-Fruit-Gummy.png",
+  "Citrus-Mint-Gummy.png",
+  "Mystical-Rose-Gummy.png",
+  "Radiance-Tart-Gummy.png",
+  "Midnight-Berry-Gummy.png"
+];
 
 let started = false;
 
-tapScreen.addEventListener("click", async () => {
+function startGameOpening() {
   if (started) return;
   started = true;
 
-  try {
-    titleBgm.volume = 0.65;
-    await titleBgm.play();
-  } catch (error) {
-    console.log("BGMの再生に失敗しました:", error);
-  }
+  bgm.volume = 0.65;
+  bgm.play().catch(() => {});
 
-  magicFlash.classList.add("play");
   tapScreen.style.opacity = "0";
 
   setTimeout(() => {
     tapScreen.style.display = "none";
+    opening.classList.add("active");
+    showCharacter(0);
+  }, 700);
+}
+
+function showCharacter(index) {
+  if (index >= characters.length) {
+    finishOpening();
+    return;
+  }
+
+  openingCharacter.style.animation = "none";
+  openingCharacter.offsetHeight;
+  openingCharacter.src = characters[index];
+  openingCharacter.style.animation = "characterAppear .85s cubic-bezier(.2,.8,.2,1) both";
+
+  flash.classList.remove("play");
+  flash.offsetHeight;
+  flash.classList.add("play");
+
+  setTimeout(() => {
+    showCharacter(index + 1);
+  }, 1050);
+}
+
+function finishOpening() {
+  opening.style.transition = "opacity .8s ease";
+  opening.style.opacity = "0";
+
+  setTimeout(() => {
+    opening.style.display = "none";
     titleScreen.classList.add("active");
-  }, 650);
-});
+  }, 800);
+}
 
 function goHome() {
-  titleBgm.pause();
   titleScreen.classList.remove("active");
   homeScreen.classList.add("active");
 }
 
-function openMenu(name) {
-  document.getElementById("subTitle").textContent = name;
+function openSub(name) {
   homeScreen.classList.remove("active");
   subScreen.classList.add("active");
+  document.getElementById("subTitle").textContent = name;
 }
 
 function backHome() {
   subScreen.classList.remove("active");
   homeScreen.classList.add("active");
 }
+
+tapScreen.addEventListener("click", startGameOpening);
 </script>
 
 </body>
