@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>グミキャラカードゲーム</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Arial", "Hiragino Kaku Gothic ProN", sans-serif;
+  background: #100b30;
+  color: white;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+
+.screen {
+  min-height: 100vh;
+  width: 100%;
+  display: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* タイトル画面 */
+
+#titleScreen {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 35%, #7147bd 0%, transparent 40%),
+    radial-gradient(circle at 20% 80%, #143e91 0%, transparent 40%),
+    linear-gradient(160deg, #10092e, #25105b, #080d2c);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(white 1px, transparent 1px),
+    radial-gradient(#8ceaff 1px, transparent 1px);
+  background-size: 55px 55px, 90px 90px;
+  opacity: 0.5;
+  animation: sparkle 4s linear infinite;
+}
+
+@keyframes sparkle {
+  50% { opacity: 0.8; }
+}
+
+.logo {
+  z-index: 1;
+  padding: 20px;
+}
+
+.logo h1 {
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 900;
+  line-height: 1.4;
+  color: #fff;
+  text-shadow:
+    0 4px 0 #a42ad6,
+    0 8px 0 #6025a5,
+    0 0 25px #ff8bf5;
+}
+
+.logo p {
+  color: #b9eaff;
+  letter-spacing: 5px;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.gummyOrb {
+  width: 180px;
+  height: 180px;
+  margin: 35px auto;
+  border-radius: 45% 55% 50% 45%;
+  background:
+    radial-gradient(circle at 30% 25%, #ffffff 0%, #ffb9ef 8%, transparent 22%),
+    linear-gradient(135deg, #ff73ce, #a02bff 60%, #5921c9);
+  box-shadow:
+    inset -15px -20px 30px #4d1d9a,
+    inset 10px 10px 25px #ffc8fa,
+    0 0 50px #d44fff;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-15px) rotate(5deg); }
+}
+
+.startButton {
+  z-index: 1;
+  width: 80%;
+  max-width: 320px;
+  padding: 18px;
+  border-radius: 30px;
+  font-size: 22px;
+  font-weight: 900;
+  color: white;
+  background: linear-gradient(#ff91e8, #d832bd 50%, #8c168d);
+  border: 3px solid #ffcaff;
+  box-shadow: 0 7px 0 #50145f, 0 0 25px #ff66db;
+  text-shadow: 0 2px 5px #721c86;
+  transition: 0.15s;
+}
+
+.startButton:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 #50145f;
+}
+
+.tapText {
+  z-index: 1;
+  margin-top: 25px;
+  color: #c6b9ff;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+/* ホーム画面 */
+
+#homeScreen {
+  background:
+    radial-gradient(circle at top, #5632a2, transparent 45%),
+    linear-gradient(#17103d, #080c25);
+  padding: 20px 16px 35px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #251952cc;
+  border: 1px solid #8266cc;
+  border-radius: 15px;
+}
+
+.header h2 {
+  font-size: 17px;
+  color: #f5caff;
+}
+
+.playerInfo {
+  font-size: 12px;
+  color: #bceaff;
+}
+
+.homeTitle {
+  text-align: center;
+  margin: 30px 0 20px;
+}
+
+.homeTitle h1 {
+  font-size: 28px;
+  color: #fff;
+  text-shadow: 0 0 20px #a75cff;
+}
+
+.homeTitle p {
+  font-size: 12px;
+  color: #b7a8e8;
+  margin-top: 8px;
+}
+
+.heroArea {
+  height: 180px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.heroCrystal {
+  width: 130px;
+  height: 150px;
+  background: linear-gradient(145deg, #6cfaff, #7955ff 60%, #301a91);
+  border-radius: 45% 45% 35% 35%;
+  transform: rotate(8deg);
+  box-shadow:
+    inset 12px 10px 25px #ffffffaa,
+    inset -15px -20px 25px #1c1a80,
+    0 0 40px #5edcff;
+}
+
+.menuGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.menuButton {
+  min-height: 95px;
+  border-radius: 20px;
+  color: white;
+  font-size: 19px;
+  font-weight: 900;
+  border: 2px solid #ffffff88;
+  box-shadow: inset 0 3px 10px #ffffff55, 0 5px 0 #160d42;
+  text-shadow: 0 2px 5px #222;
+  transition: 0.15s;
+}
+
+.menuButton:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 3px 10px #ffffff55, 0 1px 0 #160d42;
+}
+
+.battle {
+  grid-column: span 2;
+  min-height: 115px;
+  font-size: 25px;
+  background: linear-gradient(135deg, #ffb34b, #ff4b85, #b52cff);
+}
+
+.deck {
+  background: linear-gradient(135deg, #42d9ff, #315de5);
+}
+
+.collection {
+  background: linear-gradient(135deg, #64edb2, #239e93);
+}
+
+.story {
+  background: linear-gradient(135deg, #bb91ff, #7040d7);
+}
+
+.settings {
+  background: linear-gradient(135deg, #8d9bb9, #495879);
+}
+
+.message {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: #b6a9df;
+}
+
+.subScreen {
+  background: linear-gradient(#20114c, #0c102b);
+  padding: 25px 18px;
+}
+
+.subScreen h1 {
+  font-size: 26px;
+  margin: 20px 0;
+  color: #edc4ff;
+}
+
+.subScreen p {
+  color: #c4b8e8;
+  line-height: 1.8;
+}
+
+.backButton {
+  padding: 12px 22px;
+  border-radius: 20px;
+  background: #6345a9;
+  color: white;
+  font-weight: bold;
+  margin-top: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- タイトル画面 -->
+<section id="titleScreen" class="screen active">
+  <div class="stars"></div>
+
+  <div class="logo">
+    <h1>グミキャラ<br>カードゲーム</h1>
+    <p>GUMMY CHARACTER CARD GAME</p>
+  </div>
+
+  <div class="gummyOrb"></div>
+
+  <button class="startButton" onclick="goHome()">
+    START GAME
+  </button>
+
+  <p class="tapText">TAP TO BEGIN YOUR ADVENTURE</p>
+</section>
+
+<!-- ホーム画面 -->
+<section id="homeScreen" class="screen">
+
+  <div class="header">
+    <h2>GUMMY WORLD</h2>
+    <div class="playerInfo">
+      PLAYER LV.1<br>
+      💎 100
+    </div>
+  </div>
+
+  <div class="homeTitle">
+    <h1>グミキャラカードゲーム</h1>
+    <p>さあ、冒険を始めよう！</p>
+  </div>
+
+  <div class="heroArea">
+    <div class="heroCrystal"></div>
+  </div>
+
+  <div class="menuGrid">
+    <button class="menuButton battle" onclick="openMenu('バトルアリーナ')">
+      ⚔️ バトルアリーナ
+    </button>
+
+    <button class="menuButton deck" onclick="openMenu('デッキ')">
+      🃏 デッキ
+    </button>
+
+    <button class="menuButton collection" onclick="openMenu('キャラクター')">
+      💠 キャラクター
+    </button>
+
+    <button class="menuButton story" onclick="openMenu('ストーリー')">
+      📖 ストーリー
+    </button>
+
+    <button class="menuButton settings" onclick="openMenu('メニュー')">
+      ⚙️ メニュー
+    </button>
+  </div>
+
+  <p class="message">GUMMY WORLDへようこそ！</p>
+</section>
+
+<!-- 各メニューの仮画面 -->
+<section id="subScreen" class="screen subScreen">
+  <h1 id="subTitle">メニュー</h1>
+  <p id="subText">ここにゲームの機能を追加していくよ！</p>
+  <button class="backButton" onclick="goHome()">ホームに戻る</button>
+</section>
+
+<script>
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
+
+function goHome() {
+  showScreen("homeScreen");
+}
+
+function openMenu(name) {
+  document.getElementById("subTitle").textContent = name;
+
+  if (name === "バトルアリーナ") {
+    document.getElementById("subText").textContent =
+      "ここから本格的なコマンドバトルを作っていくよ！";
+  } else if (name === "デッキ") {
+    document.getElementById("subText").textContent =
+      "キャラクターカード15枚、アイテムカード15枚のデッキを作る画面だよ！";
+  } else if (name === "キャラクター") {
+    document.getElementById("subText").textContent =
+      "グミキャラクターたちの一覧やステータスを表示する画面だよ！";
+  } else if (name === "ストーリー") {
+    document.getElementById("subText").textContent =
+      "グミたちの冒険とエンシェントの物語を追加していくよ！";
+  } else {
+    document.getElementById("subText").textContent =
+      "ゲームの設定やその他の機能を追加していくよ！";
+  }
+
+  showScreen("subScreen");
+}
+</script>
+
+</body>
+</html>
